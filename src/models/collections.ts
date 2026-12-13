@@ -36,8 +36,15 @@ export async function getBookReviewItems(db: sqlite3.Database, seriesId: number,
 				 WHERE rc.relatedType = 'PRINT'
 				   AND c.seriesId = ? 
 				   AND c.term = ? 
-				ORDER BY c.issue, p.id`;
-	return await executeQuery<BookReviewItemType>(db, sql, [seriesId, term], async (row) => {
+				 UNION ALL
+				 SELECT null, null, s.title,null, null, null, c.issue
+                 FROM collections as c
+                 LEFT JOIN series as s ON s.id = c.seriesId
+                 WHERE c.seriesId = ?
+                   AND c.term = ?
+	               AND NOT EXISTS (SELECT * FROM related_collections as rc WHERE rc.collectionId = c.id)
+				 ORDER BY c.issue, p.id`;
+	return await executeQuery<BookReviewItemType>(db, sql, [seriesId, term, seriesId, term], async (row) => {
 		row.persons = await PersonsModel.getRelatedPersonsByPrintId(db, row.id);
 	});
 }

@@ -70,10 +70,16 @@ items.forEach(x => {
                             {
                                 (printsByIssue.get(x) ?? []).map(p => (
                                     <tr>
+                                        {p.id === null 
+                                        ? (
+                                            <td colspan={4}>この号には書評対象の印刷物がありません。</td>
+                                        ) 
+                                        : (
                                         <td><a href={`/data/prints/${p.id}`}>{p.printType == "雑誌" ? `${p.seriesTitle} ${p.title}` : p.title}</a></td>
                                         <td>{p.persons?.map(p => p.name).join(' / ')}</td>
                                         <td>{p.publisher}</td>
                                         <td>{p.publicationDate}</td>
+                                        )}
                                     </tr>
                                 ))
                             }
